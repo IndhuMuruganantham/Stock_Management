@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Indian Grocery Stock - Complete Grocery POS System</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Login/Signup Screens -->
+  <div id="auth-container" class="auth-container active">
+    <!-- Login Form -->
+    <div id="login-form" class="auth-form active">
+      <div class="logo-section">
+        <i class="fas fa-shopping-basket"></i>
+        <h1>Grocery Stock</h1>
+        <p>Grocery Management System</p>
+      </div>
+      <form onsubmit="login(event)">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input id="lemail" type="email" placeholder="Email or Username" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input id="lpassword" type="password" placeholder="Password" required>
+        </div>
+        <button type="submit" class="btn-primary">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+        <div class="auth-link">
+          <p>Don't have an account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+        </div>
+      </form>
+    </div><br><br><br><br>
+
+    <!-- Signup Form -->
+    <div id="signup-form" class="auth-form">
+      <div class="logo-section">
+        <i class="fas fa-shopping-basket"></i>
+        <h1>Join Grocery Stock</h1>
+        <p>Create your account</p>
+      </div>
+      <form onsubmit="signup(event)">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input id="susername" placeholder="Full Name" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input id="semail" type="email" placeholder="Email" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-lock"></i>
+          <input id="spassword" type="password" placeholder="Password" required>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-store"></i>
+          <input id="sstore" placeholder="Store Name (optional)">
+        </div>
+        <button type="submit" class="btn-primary">
+          <i class="fas fa-user-plus"></i> Create Account
+        </button>
+        <div class="auth-link">
+          <p>Already have account? <a href="#" onclick="showLoginAuth()">Login</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App (hidden until login) -->
+  <div id="app-container" style="display:none;">
+    
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <i class="fas fa-shopping-basket"></i>
+        Grocery Stock 
+      </div>
+      <div class="nav-toggle" onclick="toggleMenu()">
+        <i class="fas fa-bars"></i>
+      </div>
+      <ul class="nav-menu">
+        <li><a href="#" onclick="showSection('dashboard')"><i class="fas fa-chart-bar"></i> Dashboard</a></li>
+        <li><a href="#" onclick="showSection('inventory')"><i class="fas fa-warehouse"></i> Inventory</a></li>
+        <li><a href="#" onclick="showSection('billing')"><i class="fas fa-cash-register"></i> Billing</a></li>
+        <li><a href="#" onclick="showSection('alerts')"><i class="fas fa-bell"></i> Alerts</a></li>
+        <li><button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i></button></li>
+      </ul>
+    </nav>
+
+    <!-- Dashboard -->
+    <div id="dashboard-section" class="section">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-shopping-basket"></i>
+          <div>
+            <h3 id="totalProducts">-</h3>
+            <p>Total Items</p>
+          </div>
+        </div>
+        <div class="stat-card low-stock">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <h3 id="lowStock">-</h3>
+            <p>Low Stock</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-dollar-sign"></i>
+          <div>
+            <h3 id="totalValue">$-</h3>
+            <p>Inventory Value</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-receipt"></i>
+          <div>
+            <h3 id="todaySales">$0</h3>
+            <p>Today's Sales</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="chart-container">
+          <h3>Grocery Categories</h3>
+          <canvas id="stockChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inventory Section -->
+    <div id="inventory-section" class="section" style="display:none;">
+      <div class="section-header">
+        <h2><i class="fas fa-warehouse"></i> Grocery Inventory</h2>
+        <div class="search-add">
+          <input id="searchInput" placeholder="🔍 Search grocery items..." oninput="searchProducts()">
+          <button onclick="showAddModal()" class="btn-success"><i class="fas fa-plus"></i> Add Item</button>
+          <button onclick="clearLowStockProducts()" class="btn-danger"><i class="fas fa-trash-alt"></i> Clear Low Stock (≤10)</button>
+        </div>
+      </div>
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- POS Billing -->
+    <div id="billing-section" class="section pos-section" style="display:none;">
+      <div class="pos-header">
+        <div class="pos-title">
+          <i class="fas fa-cash-register"></i>
+          POS Billing Station
+        </div>
+        <div class="customer-info">
+          <input id="customerName" placeholder="👤 Customer Name">
+          <input id="customerPhone" placeholder="📞 Phone">
+        </div>
+      </div>
+      
+      <div class="pos-main">
+        <!-- Scanner -->
+        <div class="scanner-section">
+          <div id="itemScannerContainer" class="scanner-container">
+            <i class="fas fa-barcode scanner-icon"></i>
+            <input id="itemScanner" type="text" placeholder="Scan barcode or type item name..." autofocus>
+          </div>
+          <div class="quick-items">
+            <h4>Quick Items:</h4>
+            <div class="quick-buttons" id="quickButtons"></div>
+          </div>
+        </div>
+
+        <!-- Cart -->
+        <div class="cart-section">
+          <div class="cart-header">
+            <h3>🛒 Shopping Cart <span id="cartCount">(0 items)</span></h3>
+            <button onclick="clearCart()" class="btn-clear"><i class="fas fa-trash-alt"></i> Clear All</button>
+          </div>
+          <div id="cartItems" class="cart-items"></div>
+          <div class="cart-total">
+            <div class="total-row">
+              <span>Subtotal:</span>
+              <span id="subtotal">$0.00</span>
+            </div>
+            <div class="total-row">
+              <span>GST (5%):</span>
+              <span id="tax">$0.00</span>
+            </div>
+            <hr>
+            <div class="total-row grand-total">
+              <span><strong>Grand Total:</strong></span>
+              <span id="grandTotal"><strong>$0.00</strong></span>
+            </div>
+            <button onclick="checkout()" class="btn-checkout">
+              <i class="fas fa-receipt"></i> Complete Sale
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts -->
+    <div id="alerts-section" class="section" style="display:none;">
+      <div class="section-header">
+        <h2><i class="fas fa-bell"></i> Low Stock Alerts</h2>
+        <button onclick="markAllRead()" class="btn-success"><i class="fas fa-check"></i> Mark All Read</button>
+      </div>
+      <div id="alertsList" class="alerts-grid"></div>
+    </div>
+
+    <!-- Product Modal -->
+    <div id="productModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle">Add New Item</h2>
+        <form id="productForm">
+          <div class="input-group">
+            <label>Item Name</label>
+            <input id="pname" required>
+          </div>
+          <div class="input-group">
+            <label>Stock Quantity</label>
+            <input id="pqty" type="number" min="0" required>
+          </div>
+          <div class="input-group">
+            <label>Price per unit ($)</label>
+            <input id="pprice" type="number" step="0.01" min="0" required>
+          </div>
+          <div class="input-group">
+            <label>Category</label>
+            <select id="pcategory">
+              <option value="Fruits">🍎 Fruits</option>
+              <option value="Vegetables">🥕 Vegetables</option>
+              <option value="Dairy">🧀 Dairy</option>
+              <option value="Meat">🍗 Meat</option>
+              <option value="Bakery">🍞 Bakery</option>
+              <option value="Grains">🌾 Grains</option>
+              <option value="Beverages">🥤 Beverages</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">💾 Save Item</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+      <div class="modal-content receipt-content">
+        <span class="close" onclick="closeReceiptModal()">&times;</span>
+        <div id="receiptContent" class="receipt"></div>
+        <div class="receipt-actions">
+          <button onclick="printReceipt()" class="btn-print"><i class="fas fa-print"></i> 🖨️ Print</button>
+          <button onclick="closeReceiptModal()" class="btn-secondary">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
